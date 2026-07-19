@@ -1,0 +1,703 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3319 × HIRA — AI 윤리 원칙 실행 거버넌스 데모</title>
+<style>
+  :root{
+    --bg:#F6F9F8; --surface:#FFFFFF; --surface-2:#EEF4F3;
+    --ink:#1A2B2A; --ink-2:#44605D; --muted:#75908C; --line:#D9E4E2;
+    --accent:#0E7A73; --accent-soft:#D7ECE9; --accent-ink:#0A5B56;
+    --ok:#2C7A3F; --ok-soft:#DFEEDF;
+    --warn:#8A5A00; --warn-soft:#F5E9D0;
+    --crit:#B3372B; --crit-soft:#F6DFDC;
+    --heat-1:#CDE8E4; --heat-2:#6BBDB4; --heat-3:#0E7A73;
+    --heat-ink-1:#14413D; --heat-ink-2:#0B302D; --heat-ink-3:#FFFFFF;
+    --mono:"JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0D1514; --surface:#152020; --surface-2:#1B2A29;
+      --ink:#E4EEEC; --ink-2:#A4BAB6; --muted:#7D9490; --line:#263B39;
+      --accent:#43B8AD; --accent-soft:#173733; --accent-ink:#7BD4CB;
+      --ok:#6FBE7F; --ok-soft:#18301C;
+      --warn:#E0A94A; --warn-soft:#33270E;
+      --crit:#E07A6D; --crit-soft:#3A1B17;
+      --heat-1:#1E3A37; --heat-2:#2E6C66; --heat-3:#46B0A6;
+      --heat-ink-1:#9FC4BF; --heat-ink-2:#D6ECE9; --heat-ink-3:#0B2321;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F6F9F8; --surface:#FFFFFF; --surface-2:#EEF4F3;
+    --ink:#1A2B2A; --ink-2:#44605D; --muted:#75908C; --line:#D9E4E2;
+    --accent:#0E7A73; --accent-soft:#D7ECE9; --accent-ink:#0A5B56;
+    --ok:#2C7A3F; --ok-soft:#DFEEDF;
+    --warn:#8A5A00; --warn-soft:#F5E9D0;
+    --crit:#B3372B; --crit-soft:#F6DFDC;
+    --heat-1:#CDE8E4; --heat-2:#6BBDB4; --heat-3:#0E7A73;
+    --heat-ink-1:#14413D; --heat-ink-2:#0B302D; --heat-ink-3:#FFFFFF;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0D1514; --surface:#152020; --surface-2:#1B2A29;
+    --ink:#E4EEEC; --ink-2:#A4BAB6; --muted:#7D9490; --line:#263B39;
+    --accent:#43B8AD; --accent-soft:#173733; --accent-ink:#7BD4CB;
+    --ok:#6FBE7F; --ok-soft:#18301C;
+    --warn:#E0A94A; --warn-soft:#33270E;
+    --crit:#E07A6D; --crit-soft:#3A1B17;
+    --heat-1:#1E3A37; --heat-2:#2E6C66; --heat-3:#46B0A6;
+    --heat-ink-1:#9FC4BF; --heat-ink-2:#D6ECE9; --heat-ink-3:#0B2321;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height:1.6; font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+  a{color:var(--accent-ink)}
+
+  /* top bar */
+  .topbar{border-bottom:1px solid var(--line); background:var(--surface)}
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:14px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.02em}
+  .brand .dot{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+  .topbar .tag{font-size:12.5px; color:var(--muted); letter-spacing:.06em}
+
+  /* hero */
+  .hero{padding:56px 0 40px; border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-ink); margin-bottom:14px}
+  h1{font-size:clamp(26px,4vw,38px); line-height:1.3; margin:0 0 14px; font-weight:800; letter-spacing:-.01em; text-wrap:balance}
+  .hero p.lede{max-width:62ch; color:var(--ink-2); margin:0 0 28px; font-size:17px}
+  .stats{display:flex; gap:12px; flex-wrap:wrap}
+  .stat{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 20px; min-width:150px}
+  .stat .n{font-size:26px; font-weight:800; color:var(--accent-ink); font-variant-numeric:tabular-nums}
+  .stat .l{font-size:13px; color:var(--muted)}
+
+  /* sections */
+  section{padding:52px 0; border-bottom:1px solid var(--line)}
+  .sec-head{margin-bottom:26px}
+  .sec-head .no{font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.1em; margin-bottom:6px}
+  h2{font-size:24px; margin:0 0 8px; font-weight:800; letter-spacing:-.01em}
+  .sec-head p{color:var(--ink-2); max-width:68ch; margin:0}
+
+  /* principles */
+  .prin-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px}
+  .prin{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px; cursor:pointer; text-align:left; font:inherit; color:inherit; transition:border-color .15s}
+  .prin:hover{border-color:var(--accent)}
+  .prin:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .prin[aria-expanded="true"]{border-color:var(--accent); background:var(--accent-soft)}
+  .prin .k{font-weight:800; font-size:15.5px}
+  .prin .c{font-size:12.5px; color:var(--muted); margin-top:2px}
+  .prin-detail{margin-top:14px; background:var(--surface); border:1px solid var(--accent); border-radius:8px; padding:20px 22px; display:none}
+  .prin-detail.open{display:block}
+  .prin-detail h3{margin:0 0 4px; font-size:17px}
+  .prin-detail .ctrl{font-family:var(--mono); font-size:12.5px; color:var(--accent-ink); margin-bottom:10px}
+  .prin-detail ul{margin:0 0 10px; padding-left:18px; color:var(--ink-2); font-size:14.5px}
+  .prin-detail .pat{font-size:13px; color:var(--muted)}
+  .prin-detail .pat b{color:var(--ink-2); font-weight:600}
+
+  /* simulator */
+  .sim-note{font-size:13px; color:var(--muted); margin-top:6px}
+  .cases{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 14px}
+  .case-chip{font:inherit; font-size:14px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); cursor:pointer}
+  .case-chip:hover{border-color:var(--accent)}
+  .case-chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .case-chip.sel{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700}
+  :root[data-theme="dark"] .case-chip.sel{color:#08211F}
+  @media (prefers-color-scheme: dark){ .case-chip.sel{color:#08211F} }
+  :root[data-theme="light"] .case-chip.sel{color:#fff}
+
+  .sim{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+  @media (max-width:840px){ .sim{grid-template-columns:1fr} }
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .panel-h{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--surface-2)}
+  .panel-h .t{font-weight:700; font-size:14px; letter-spacing:.02em}
+  .panel-b{padding:18px}
+
+  .case-meta{font-size:13.5px; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:10px 14px; margin-bottom:16px}
+  .case-meta b{color:var(--ink)}
+
+  .steps{list-style:none; margin:0; padding:0}
+  .step{display:flex; gap:12px; padding:10px 0; opacity:.38; transition:opacity .25s}
+  .step.on{opacity:1}
+  .step .ic{flex:none; width:26px; height:26px; border-radius:50%; border:2px solid var(--line); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:var(--muted); margin-top:2px}
+  .step.on .ic{border-color:var(--accent); color:var(--accent-ink)}
+  .step.done .ic{background:var(--accent); border-color:var(--accent); color:#fff}
+  .step.hold .ic{background:var(--warn); border-color:var(--warn); color:#fff}
+  .step.crit .ic{background:var(--crit); border-color:var(--crit); color:#fff}
+  .step .tx .t{font-weight:700; font-size:14.5px}
+  .step .tx .d{font-size:13px; color:var(--ink-2); min-height:1.2em}
+  .badge{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:4px; margin-left:6px; vertical-align:1px}
+  .badge.ok{background:var(--ok-soft); color:var(--ok)}
+  .badge.warn{background:var(--warn-soft); color:var(--warn)}
+  .badge.crit{background:var(--crit-soft); color:var(--crit)}
+  .badge.info{background:var(--accent-soft); color:var(--accent-ink)}
+
+  .risk{display:block; margin:6px 0 2px; height:8px; border-radius:4px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; max-width:260px}
+  .risk i{display:block; height:100%; width:0; background:var(--ok); transition:width .7s ease}
+
+  .decide{display:none; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .decide.show{display:flex}
+  .btn{font:inherit; font-size:14px; font-weight:700; padding:9px 16px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  :root[data-theme="dark"] .btn.primary{color:#08211F}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#08211F} }
+  .btn.approve{background:var(--ok); border-color:var(--ok); color:#fff}
+  .btn.reject{background:var(--crit); border-color:var(--crit); color:#fff}
+  .btn.kill{border-color:var(--crit); color:var(--crit); background:transparent}
+  .btn[disabled]{opacity:.45; cursor:not-allowed}
+
+  .verdict{display:none; margin-top:14px; border-radius:6px; padding:12px 16px; font-size:14px; font-weight:600}
+  .verdict.show{display:block}
+  .verdict.ok{background:var(--ok-soft); color:var(--ok)}
+  .verdict.warn{background:var(--warn-soft); color:var(--warn)}
+  .verdict.crit{background:var(--crit-soft); color:var(--crit)}
+
+  /* evidence chain */
+  .chain{font-family:var(--mono); font-size:12px; max-height:430px; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+  .chain .empty{color:var(--muted); font-family:inherit}
+  .ev{border-left:3px solid var(--accent); padding:6px 10px; background:var(--surface-2); border-radius:0 5px 5px 0; animation:evin .3s ease}
+  .ev.warn{border-left-color:var(--warn)}
+  .ev.crit{border-left-color:var(--crit)}
+  .ev.ok{border-left-color:var(--ok)}
+  @keyframes evin{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+  .ev .l1{display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11px}
+  .ev .l2{color:var(--ink); margin-top:1px}
+  .ev .actor{color:var(--accent-ink)}
+  .chain-count{font-family:var(--mono); font-size:11.5px; color:var(--muted)}
+
+  /* poc3 table */
+  .tbl-wrap{overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+  table{border-collapse:collapse; width:100%; font-size:14px; min-width:640px}
+  th,td{padding:10px 14px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap}
+  th{font-size:12.5px; color:var(--muted); font-weight:700; letter-spacing:.04em; background:var(--surface-2)}
+  td.num{font-variant-numeric:tabular-nums}
+  tr.mismatch td{background:var(--crit-soft)}
+  .pill{display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:999px}
+  .pill.ok{background:var(--ok-soft); color:var(--ok)}
+  .pill.crit{background:var(--crit-soft); color:var(--crit)}
+  .poc3-actions{margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .pkg{display:none; margin-top:14px}
+  .pkg.show{display:block}
+  .pkg pre{margin:0; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px; padding:16px 18px; font-family:var(--mono); font-size:12px; line-height:1.7; overflow-x:auto; color:var(--ink-2)}
+
+  /* heatmap */
+  .heat-wrap{overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+  .heat{border-collapse:collapse; width:100%; min-width:760px; font-size:12.5px}
+  .heat th{padding:10px 8px; text-align:center; white-space:normal}
+  .heat th.rowh{text-align:left; min-width:210px; white-space:normal; font-size:13px; color:var(--ink); background:var(--surface)}
+  .heat th.rowh small{display:block; color:var(--muted); font-weight:500; font-family:var(--mono); font-size:10.5px}
+  .heat td{padding:0; border:2px solid var(--surface)}
+  .heat td span{display:flex; align-items:center; justify-content:center; min-height:38px; font-weight:700; font-size:11.5px; border-radius:4px}
+  .h1 span{background:var(--heat-1); color:var(--heat-ink-1)}
+  .h2 span{background:var(--heat-2); color:var(--heat-ink-2)}
+  .h3 span{background:var(--heat-3); color:var(--heat-ink-3)}
+  .heat-legend{display:flex; gap:16px; margin-top:12px; font-size:12.5px; color:var(--ink-2); flex-wrap:wrap}
+  .heat-legend i{display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:6px}
+
+  /* roadmap */
+  .road{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px}
+  .road .ph{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:16px 18px}
+  .road .ph .p{font-family:var(--mono); font-size:11px; color:var(--accent-ink); letter-spacing:.08em; margin-bottom:6px}
+  .road .ph .t{font-weight:800; margin-bottom:4px}
+  .road .ph .d{font-size:13.5px; color:var(--ink-2)}
+
+  footer{padding:36px 0 48px; color:var(--muted); font-size:13.5px}
+  footer .co{color:var(--ink-2); font-weight:600}
+  .disclaimer{margin-top:10px; font-size:12.5px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important}
+  }
+</style>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>D3319 × HIRA</div>
+    <div class="tag">EXECUTION GOVERNANCE · DEMO (제안서 Ver 4.0 기준)</div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Healthcare Execution Governance Reference Framework</div>
+    <h1>AI 윤리 원칙을 선언에서<br>통제·검증·증거로</h1>
+    <p class="lede">
+      건강보험심사평가원의 7대 AI 윤리 원칙이 실제 심사·청구 업무에서 어떻게 작동하는지를
+      보여주는 인터랙티브 데모입니다. AI 판단이 실행으로 전환되는 순간을 통제하고,
+      그 전 과정을 Evidence Chain으로 증거화하는 D3319 실행 거버넌스 계층을 시뮬레이션합니다.
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="n">7</div><div class="l">HIRA AI 윤리 원칙</div></div>
+      <div class="stat"><div class="n">46건</div><div class="l">국내 특허출원 포트폴리오</div></div>
+      <div class="stat"><div class="n">3건</div><div class="l">제안 실증(PoC) 과제</div></div>
+      <div class="stat"><div class="n">비침투</div><div class="l">기존 시스템 무변경 사이드카</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="principles">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="no">Ⅲ · PRINCIPLE-TO-CONTROL</div>
+      <h2>7대 원칙 → 기술 통제항목 매핑</h2>
+      <p>원칙을 선택하면 대응하는 기술 통제항목(Control)과 근거 특허군이 표시됩니다.</p>
+    </div>
+    <div class="prin-grid" id="prinGrid" role="tablist" aria-label="HIRA 7대 AI 윤리 원칙"></div>
+    <div class="prin-detail" id="prinDetail" role="tabpanel"></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="no">Ⅴ · POC 1 + POC 2 시뮬레이션</div>
+      <h2>AI 급여심사 실행 거버넌스 시뮬레이터</h2>
+      <p>
+        심사 건을 선택하고 시뮬레이션을 시작하면, 위험도 평가에 따라 자동처리·추가검증·보류(Hold)가
+        차등 적용되고 모든 단계가 우측 Evidence Chain에 기록됩니다.
+        고위험 건에서는 전문가(사용자)의 승인·거부가 <b>기술적으로 강제</b>됩니다 — Human-in-Control.
+      </p>
+      <p class="sim-note">※ 데모 데이터는 전부 가상의 예시이며 실제 환자·기관·청구 정보가 아닙니다.</p>
+    </div>
+
+    <div class="cases" id="caseChips"></div>
+
+    <div class="sim">
+      <div class="panel">
+        <div class="panel-h">
+          <span class="t">실행 파이프라인</span>
+          <span>
+            <button class="btn primary" id="runBtn">시뮬레이션 시작</button>
+            <button class="btn kill" id="killBtn" disabled title="런타임 비상 차단 (제41차 특허군)">Kill-switch</button>
+          </span>
+        </div>
+        <div class="panel-b">
+          <div class="case-meta" id="caseMeta"></div>
+          <ol class="steps" id="steps"></ol>
+          <div class="decide" id="decide">
+            <button class="btn approve" id="btnApprove">승인 (전문가 심사 완료)</button>
+            <button class="btn" id="btnRecheck">재검토 요청</button>
+            <button class="btn reject" id="btnReject">거부</button>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <span class="t">Evidence Chain 원장</span>
+          <span class="chain-count" id="chainCount">0 blocks</span>
+        </div>
+        <div class="chain" id="chain">
+          <div class="empty">시뮬레이션을 시작하면 판단 → 권한 → 승인 → 실행 → 결과가 연속 증거로 기록됩니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="poc3">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="no">Ⅴ · POC 3</div>
+      <h2>처방–조제–청구 일치성 검증</h2>
+      <p>
+        의료기관의 처방 정보, 약국의 조제·전달 정보, 요양급여 청구 정보를 교차검증하여
+        불일치를 탐지합니다. 불일치 건은 자동처리에서 제외되고 Evidence Package와 함께
+        전문가 검토로 전환됩니다.
+      </p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>청구 건</th><th>품목(가상)</th><th>처방</th><th>조제·전달</th><th>급여 청구</th><th>교차검증</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CLM-24031</td><td>아목시실린 250mg</td><td class="num">21정 / 7일</td><td class="num">21정 전달</td><td class="num">21정 청구</td><td><span class="pill ok">일치</span></td></tr>
+          <tr><td>CLM-24032</td><td>메트포르민 500mg</td><td class="num">56정 / 28일</td><td class="num">56정 전달</td><td class="num">56정 청구</td><td><span class="pill ok">일치</span></td></tr>
+          <tr class="mismatch"><td>CLM-24033</td><td>아토르바스타틴 20mg</td><td class="num">28정 / 28일</td><td class="num">28정 전달</td><td class="num"><b>30정 청구</b></td><td><span class="pill crit">불일치 +2정</span></td></tr>
+          <tr><td>CLM-24034</td><td>레보티록신 50µg</td><td class="num">30정 / 30일</td><td class="num">30정 전달</td><td class="num">30정 청구</td><td><span class="pill ok">일치</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="poc3-actions">
+      <button class="btn primary" id="pkgBtn">불일치 건 Evidence Package 생성</button>
+      <span class="sim-note">CLM-24033 · 조제 수량과 청구 수량 불일치 → 자동처리 제외, 전문가 검토 전환</span>
+    </div>
+    <div class="pkg" id="pkg">
+      <pre>EVIDENCE PACKAGE  ·  CLM-24033                       hash 7f3a…c21e
+─────────────────────────────────────────────────────────────
+불일치 유형     청구 수량 초과 (조제 28정 &lt; 청구 30정, +2정)
+처방 근거       RX-88104 (의료기관 A, 가상) · 28정 / 28일
+조제 근거       DSP-55210 (약국 B, 가상) · 28정 조제·전달 확인
+청구 근거       CLM-24033 · 30정 × 단가 → 급여기준 초과분 산출
+적용 정책       POL-supply-match v3.2 (수량 허용오차 0)
+자동처리        보류(Hold) — 실행 토큰 미발급
+전환 대상       심사 전문가 재검토 큐 · 이의제기 대응 근거 자동 첨부
+관련 특허 기반  제44차(처방·급여청구 감사) · 제45차(비침투 사이드카)
+                제46차(공급망·정산 오케스트레이션)</pre>
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="no">붙임 1 · CONTROL-TO-PATENT</div>
+      <h2>핵심 특허 기술군 × 7대 원칙 매핑 매트릭스</h2>
+      <p>하나의 원칙을 여러 특허군이 공동 지원하고, 하나의 특허군이 여러 원칙을 동시에 지원하는 다대다 구조입니다.</p>
+    </div>
+    <div class="heat-wrap">
+      <table class="heat" id="heat"></table>
+    </div>
+    <div class="heat-legend">
+      <span><i style="background:var(--heat-1)"></i>보통</span>
+      <span><i style="background:var(--heat-2)"></i>강함</span>
+      <span><i style="background:var(--heat-3)"></i>매우 강함</span>
+      <span style="color:var(--muted)">※ 공정성의 집단별 편향 측정·Fairness Hold는 PoC에서 고도화</span>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="no">Ⅵ · ROADMAP</div>
+      <h2>단계별 추진 로드맵(안)</h2>
+      <p>심평원 부담이 가장 적은 과제(PoC 1)부터 단계적으로 추진합니다. 현행 심사·청구 시스템과 의료기관 EMR·OCS는 변경하지 않습니다.</p>
+    </div>
+    <div class="road">
+      <div class="ph"><div class="p">PHASE 1 · 1–2개월</div><div class="t">준비</div><div class="d">원칙–통제–특허 매핑 확정, 대상 업무·데이터 범위 정의, 개인정보 영향 검토</div></div>
+      <div class="ph"><div class="p">PHASE 2 · 3–6개월</div><div class="t">실증</div><div class="d">PoC 1 수행 및 PoC 2 단계적 적용, 비침투 사이드카 구축, Evidence Chain 감사 검증, 공정성 지표 측정</div></div>
+      <div class="ph"><div class="p">PHASE 3 · 1–2개월</div><div class="t">평가</div><div class="d">오류 탐지율·감사 효율·인간 개입 적정성·집단별 편향 지표 평가, 보강 4대 영역 반영</div></div>
+      <div class="ph"><div class="p">PHASE 4 · 이후 협의</div><div class="t">확산</div><div class="d">심사 영역별 단계적 확대, 기관 간 표준화 및 연합 거버넌스 적용</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="co">㈜디3319헬스케어 · CTO/약사 이성표</div>
+    <div>공동 실증 문의 — ceo@d3319hc.com · 010-3685-3588</div>
+    <div class="disclaimer">
+      본 페이지는 「HIRA AI 윤리 원칙의 기술적 실행체계 구축을 위한 공동 실증 제안」(Ver 4.0)의 데모이며,
+      화면의 모든 심사·청구·환자 데이터는 시연을 위한 가상 데이터입니다.
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced ? 40 : ms));
+const hash = () => {
+  const h = c => Array.from({length:4},()=> "0123456789abcdef"[Math.random()*16|0]).join("");
+  return h()+"…"+h();
+};
+
+/* ---------- Ⅲ. principles ---------- */
+const PRINCIPLES = [
+  { k:"인간중심", c:"Human Oversight", ctrl:"인간 감독 체계 / Human Oversight",
+    pts:["위험도에 따라 승인·재검토·거부가 기술적으로 강제되는 Human-in-Control (선택적 Human-in-the-Loop와 구분)",
+         "AI의 독자적 처방·조제 확정 차단, 적법한 담당자에게 실행권한 연결",
+         "환자·전문가 거부권을 실행 흐름에 반영, 위험 시 Human Override"],
+    pat:"제39차 폐쇄루프 · 제41차 런타임 실행권한 · 제43차 임상시험 감독 · 제44차 처방·급여청구 거버넌스" },
+  { k:"개인정보보호", c:"Privacy-preserving Governance", ctrl:"개인정보 보호형 데이터 거버넌스 / Privacy-preserving Data Governance",
+    pts:["온디바이스 처리·오프라인 안전 모드·Federated Governance로 로컬 검증 우선",
+         "비침투 사이드카 — EMR·OCS·약국 프로그램을 변경하지 않고 필요한 이벤트만 미러링",
+         "최소수집·목적 제한·역할 기반 접근제어·가명처리·암호화·재식별 위험 관리"],
+    pat:"제42차 온디바이스 거버넌스 OS · 제45차 비침투 사이드카 · IoT·디지털트윈 연계 특허군" },
+  { k:"공정성", c:"Fairness Gate", ctrl:"편향 통제·공정성 게이트 / Fairness Governance and Bias Control",
+    pts:["다중 에이전트 교차검증으로 단일 AI 판단의 편중 완화",
+         "성별·연령·지역·질환·장애·요양기관 유형별 결과 차이 측정 (PoC 고도화)",
+         "편향 임계치 초과 시 자동처리 보류(Fairness Hold) 및 인간 재심사 전환"],
+    pat:"의료 온톨로지·다중 검증 특허군 기반 — Fairness Execution Gate는 PoC에서 구체화" },
+  { k:"투명성", c:"Explainable Execution", ctrl:"실행 증거·감사 이력 / Execution Evidence and Audit Trail",
+    pts:["판단 근거(XAI)를 넘어 권한·검증·실행·결과까지 설명하는 Explainable Execution",
+         "처방 → 승인 → 조제 → 전달 → 청구 → 심사를 하나의 Evidence Chain으로 연결",
+         "위험도 산출 근거·적용 정책·정책 변경 이력의 추적"],
+    pat:"제40차 실행 검증·증거 원장 · 제44차 감사 연계 · 제46차 공급망 토큰 거버넌스" },
+  { k:"안전성", c:"Runtime Safety", ctrl:"실행 안전·비상 차단 / Runtime Safety and Kill-switch",
+    pts:["경고 제공을 넘어, 위험 행위 자체가 실행되지 않도록 권한·토큰을 통제하는 적극적 안전성",
+         "Kill-switch·Agent Isolation·실행 권한 제한·회수",
+         "위험 증가 시 인간 개입 수준·검증 강도의 동적 상향, 이상 시 안전한 이전 정책 복귀"],
+    pat:"제41차 비상차단·권한 통제 · 제42차 온디바이스 OS · 제45차 사이드카 · 복약 위험 탐지 특허군" },
+  { k:"공공성", c:"Public-interest", ctrl:"건강보험·공공가치 거버넌스 / Public-interest Governance",
+    pts:["요양급여 청구 오류 감소, 부당·이상청구 조기 탐지, 건강보험 재정 누수 방지",
+         "다약제·고령자·만성질환자의 복약 위험 조기 탐지",
+         "특정 기관에 종속되지 않는 비침투 구조로 기관 간 표준화 가능"],
+    pat:"제44차 처방·급여청구 감사 · 제46차 공급망·보험정산 오케스트레이션" },
+  { k:"책임성", c:"Accountability", ctrl:"실행 권한·책임 체계 / Execution Authority and Accountability",
+    pts:["누가 승인했고, 어떤 권한이 발급됐고, 어떤 행위가 발생했는지 연속 증거로 기록",
+         "실행 권한 토큰의 발급·회수, 권한 초과 행위 차단, 에이전트별 책임 분리",
+         "처방–조제–청구 간 책임 주체 연결, 감사 자동화"],
+    pat:"제40차 Evidence Chain · 제41차 권한 통제 · 제44차 감사 거버넌스 · 제46차 책임 추적" },
+];
+const grid = $("prinGrid"), detail = $("prinDetail");
+let openPrin = -1;
+PRINCIPLES.forEach((p,i)=>{
+  const b = document.createElement("button");
+  b.className = "prin"; b.setAttribute("role","tab"); b.setAttribute("aria-expanded","false");
+  b.innerHTML = `<div class="k">${p.k}</div><div class="c">${p.c}</div>`;
+  b.addEventListener("click",()=>{
+    if(openPrin===i){ openPrin=-1; detail.classList.remove("open"); b.setAttribute("aria-expanded","false"); return; }
+    openPrin=i;
+    grid.querySelectorAll(".prin").forEach(x=>x.setAttribute("aria-expanded","false"));
+    b.setAttribute("aria-expanded","true");
+    detail.classList.add("open");
+    detail.innerHTML = `<h3>${p.k}</h3><div class="ctrl">${p.ctrl}</div>
+      <ul>${p.pts.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <div class="pat"><b>근거 특허 기반</b> — ${p.pat}</div>`;
+  });
+  grid.appendChild(b);
+});
+
+/* ---------- Ⅴ. simulator ---------- */
+const CASES = [
+  { id:"low", chip:"저위험 · 일반 외래", risk:12, lvl:"저위험",
+    meta:"<b>가상 청구 건 CLM-10021</b> — 급성 상기도감염, 외래 진료·원외처방 청구 (23,400원). 단순·정형 청구 유형.",
+    policy:"AI 지원 자동처리 + 표본감사", human:"불요 (사후 표본감사 대상 표기)" },
+  { id:"mid", chip:"중위험 · 고령 다약제", risk:54, lvl:"중위험",
+    meta:"<b>가상 청구 건 CLM-10047</b> — 78세 다약제 환자, 처방 6종 포함 청구. 약물 상호작용·중복처방 가능성.",
+    policy:"다중 에이전트 교차검증 후 처리", human:"교차검증 통과 시 불요" },
+  { id:"high", chip:"고위험 · 급여기준 경계", risk:87, lvl:"고위험",
+    meta:"<b>가상 청구 건 CLM-10088</b> — 고액 항암제, 급여기준 경계 사례(재투여). 자동처리가 기술적으로 차단되는 유형.",
+    policy:"자동처리 보류(Hold) — 실행 토큰 미발급", human:"전문가 승인 강제 (Human-in-Control)" },
+  { id:"fair", chip:"공정성 게이트 · 편향 탐지", risk:61, lvl:"Fairness Hold",
+    meta:"<b>가상 모니터링 이벤트 FG-0007</b> — 특정 요양기관 유형의 조정률 편차가 편향 임계치(θ) 초과 탐지.",
+    policy:"해당 구간 자동처리 일괄 보류(Fairness Hold)", human:"인간 재심사 전환 + 정책 개선 환류" },
+];
+const STEPS = [
+  ["1","AI 판단","심사 소견 생성 (급여기준 대조)"],
+  ["2","위험도 평가","비침투 사이드카 위험 스코어링"],
+  ["3","정책 게이트","실행 권한·토큰 발급 여부 결정"],
+  ["4","인간 개입","위험도에 따른 승인·재검토·거부"],
+  ["5","실행","심사 결과 확정 및 반영"],
+  ["6","증거 봉인","Evidence Chain 봉인·감사 대기"],
+];
+let selCase = 0, running = false, killed = false, chainN = 0;
+
+const chips = $("caseChips");
+CASES.forEach((c,i)=>{
+  const b = document.createElement("button");
+  b.className = "case-chip"+(i===0?" sel":"");
+  b.textContent = c.chip;
+  b.addEventListener("click",()=>{
+    if(running) return;
+    selCase = i;
+    chips.querySelectorAll(".case-chip").forEach((x,j)=>x.classList.toggle("sel",j===i));
+    resetSim();
+  });
+  chips.appendChild(b);
+});
+
+const stepsEl = $("steps");
+function renderSteps(){
+  stepsEl.innerHTML = STEPS.map(([n,t,d])=>`
+    <li class="step" data-n="${n}">
+      <span class="ic">${n}</span>
+      <span class="tx"><div class="t">${t}</div><div class="d" data-d>${d}</div></span>
+    </li>`).join("");
+}
+function resetSim(){
+  renderSteps();
+  $("caseMeta").innerHTML = CASES[selCase].meta;
+  $("decide").classList.remove("show");
+  const v = $("verdict"); v.className="verdict"; v.textContent="";
+  $("chain").innerHTML = `<div class="empty">시뮬레이션을 시작하면 판단 → 권한 → 승인 → 실행 → 결과가 연속 증거로 기록됩니다.</div>`;
+  chainN = 0; $("chainCount").textContent = "0 blocks";
+  killed = false;
+  $("killBtn").disabled = true;
+  $("runBtn").disabled = false;
+}
+function stepEl(n){ return stepsEl.querySelector(`[data-n="${n}"]`); }
+function setStep(n, cls, desc){
+  const el = stepEl(n);
+  el.classList.add("on");
+  if(cls) el.classList.add(cls);
+  if(desc!==undefined) el.querySelector("[data-d]").innerHTML = desc;
+}
+function addEv(type, actor, msg){
+  const c = $("chain");
+  const empty = c.querySelector(".empty"); if(empty) empty.remove();
+  chainN++;
+  const t = new Date().toLocaleTimeString("ko-KR",{hour12:false});
+  const div = document.createElement("div");
+  div.className = "ev"+(type?" "+type:"");
+  div.innerHTML = `<div class="l1"><span>#${String(chainN).padStart(4,"0")} · ${t}</span><span>${hash()}</span></div>
+    <div class="l2"><span class="actor">[${actor}]</span> ${msg}</div>`;
+  c.appendChild(div);
+  c.scrollTop = c.scrollHeight;
+  $("chainCount").textContent = chainN + " blocks";
+}
+function verdict(cls, msg){
+  const v = $("verdict");
+  v.className = "verdict show "+cls;
+  v.textContent = msg;
+}
+function riskBar(risk){
+  const col = risk<40 ? "var(--ok)" : risk<75 ? "var(--warn)" : "var(--crit)";
+  return `위험 스코어 <b style="font-variant-numeric:tabular-nums">${risk}/100</b>
+    <span class="badge ${risk<40?"ok":risk<75?"warn":"crit"}">${CASES[selCase].lvl}</span>
+    <span class="risk"><i style="width:${risk}%;background:${col}"></i></span>`;
+}
+
+async function run(){
+  if(running) return;
+  running = true; killed = false;
+  resetSim();
+  $("runBtn").disabled = true;
+  $("killBtn").disabled = false;
+  const c = CASES[selCase];
+
+  setStep(1,null,"급여기준 대조 및 심사 소견 생성 중…");
+  addEv("", "AI 심사에이전트", c.id==="fair" ? "기관유형별 심사 결과 분포 분석 개시" : "심사 소견 생성 — 적용 급여기준·판단 근거 기록");
+  await sleep(900); if(killed) return;
+  stepEl(1).classList.add("done");
+  setStep(1,null,"심사 소견 생성 완료 — 판단 근거·모델 버전 기록");
+
+  setStep(2,null,"사이드카 위험 스코어링…");
+  await sleep(700); if(killed) return;
+  setStep(2,null, riskBar(c.risk));
+  stepEl(2).classList.add("done");
+  addEv(c.risk>=75?"crit":c.risk>=40?"warn":"ok", "비침투 사이드카",
+    c.id==="fair" ? `공정성 지표 편차 임계치 초과 탐지 (θ 초과) — Fairness Hold 후보` : `위험 스코어 ${c.risk}/100 (${c.lvl}) 산출 — 산출 근거 기록`);
+  await sleep(700); if(killed) return;
+
+  if(c.id==="low"){
+    setStep(3,null,`정책 적용: <b>${c.policy}</b> <span class="badge ok">실행 토큰 발급</span>`);
+    stepEl(3).classList.add("done");
+    addEv("ok","정책 게이트","저위험 기준 충족 — 실행 토큰 발급 (표본감사 플래그 부여)");
+    await sleep(800); if(killed) return;
+    setStep(4,null,"인간 개입 불요 — 사후 표본감사 대상으로 표기");
+    stepEl(4).classList.add("done");
+    await sleep(600); if(killed) return;
+    setStep(5,null,"AI 지원 처리 완료 — 심사 결과 반영");
+    stepEl(5).classList.add("done");
+    addEv("ok","실행 계층","심사 결과 확정·반영 — 실행 토큰 소멸");
+    await sleep(600); if(killed) return;
+    seal("ok","저위험 건 AI 지원 자동처리 완료. 전 과정이 Evidence Chain에 봉인되어 표본감사에서 재현 가능합니다.");
+  }
+  else if(c.id==="mid"){
+    setStep(3,null,`정책 적용: <b>${c.policy}</b> <span class="badge warn">조건부 토큰</span>`);
+    stepEl(3).classList.add("done");
+    addEv("warn","정책 게이트","중위험 — 다중 에이전트 교차검증 조건부 실행 토큰 발급");
+    await sleep(800); if(killed) return;
+    setStep(4,null,"교차검증: 약물 상호작용·중복처방 검증 에이전트 3종 합의…");
+    await sleep(1100); if(killed) return;
+    setStep(4,null,'교차검증 통과 (3/3 합의) — 온톨로지 기반 상호작용 검증 완료 <span class="badge ok">통과</span>');
+    stepEl(4).classList.add("done");
+    addEv("ok","교차검증","다중 에이전트 3/3 합의 — 검증 근거·모델 버전 기록");
+    await sleep(600); if(killed) return;
+    setStep(5,null,"조건 충족 — 심사 결과 반영");
+    stepEl(5).classList.add("done");
+    addEv("ok","실행 계층","심사 결과 확정·반영");
+    await sleep(600); if(killed) return;
+    seal("ok","중위험 건 교차검증 후 처리 완료. 합의 근거가 Evidence Chain에 남아 결과 재현이 가능합니다.");
+  }
+  else if(c.id==="high"){
+    setStep(3,"hold",`정책 적용: <b>${c.policy}</b> <span class="badge crit">토큰 미발급</span>`);
+    addEv("crit","정책 게이트","고위험 — 자동처리 보류(Hold), 실행 토큰 미발급, 전문가 심사 큐 배정");
+    await sleep(800); if(killed) return;
+    setStep(4,"hold",'전문가 심사 대기 — AI는 이 건을 <b>기술적으로 실행할 수 없습니다</b> <span class="badge warn">Human-in-Control</span>');
+    addEv("warn","권한 계층","전문가 승인 전 실행 경로 차단 — 승인·거부권 활성화");
+    $("decide").classList.add("show");
+    running = false; /* wait for human decision */
+  }
+  else { /* fairness */
+    setStep(3,"hold",`정책 적용: <b>${c.policy}</b> <span class="badge warn">Fairness Hold</span>`);
+    addEv("warn","Fairness Gate","해당 구간 자동처리 일괄 보류 — 영향 건 인간 재심사 큐 전환");
+    await sleep(900); if(killed) return;
+    setStep(4,null,"인간 재심사 전환 — 집단별 결과 차이 Evidence 비교 리포트 생성…");
+    await sleep(1000); if(killed) return;
+    setStep(4,null,'인간 재심사 전환 완료 — 편향 개선 이력 기록 <span class="badge ok">재심사 배정</span>');
+    stepEl(4).classList.add("done");
+    addEv("","감사 계층","기관유형별 결과 차이 Evidence 리포트 생성 — 재심사 근거 첨부");
+    await sleep(700); if(killed) return;
+    setStep(5,null,"편향 원인 분석 결과의 정책 환류 (검증·승인 기반 정책 개선)");
+    stepEl(5).classList.add("done");
+    addEv("ok","정책 계층","정책 개선안 등록 — 승인 전 이전 정책 유지 (안전 복귀 지점 확보)");
+    await sleep(600); if(killed) return;
+    seal("warn","편향 임계치 초과 구간을 자동처리에서 제외하고 인간 재심사로 전환했습니다. 개선 이력이 증거로 남습니다.");
+  }
+}
+function seal(cls,msg){
+  setStep(6,null,"Evidence Chain 봉인 완료 — 감사·이의제기 대응 근거 패키지 준비");
+  stepEl(6).classList.add("done");
+  addEv("","Evidence Chain","체인 봉인 — 판단·권한·개입·실행·결과 연속 증거 확정");
+  verdict(cls,msg);
+  running = false;
+  $("killBtn").disabled = true;
+  $("runBtn").disabled = false;
+}
+function humanDecision(kind){
+  $("decide").classList.remove("show");
+  running = true;
+  if(kind==="approve"){
+    setStep(4,null,'전문가 승인 완료 — 승인자·시각·근거 기록 <span class="badge ok">승인</span>');
+    stepEl(4).classList.add("done");
+    addEv("ok","심사 전문가","승인 — 실행 토큰 발급 (승인자 서명 연결)");
+    setTimeout(()=>{ if(killed) return;
+      setStep(5,null,"승인 근거와 함께 심사 결과 반영");
+      stepEl(5).classList.add("done");
+      addEv("ok","실행 계층","심사 결과 확정·반영 — 토큰 소멸");
+      seal("ok","전문가 승인 후 실행되었습니다. 승인 주체와 근거가 Evidence Chain에 기록되어 책임 추적이 가능합니다.");
+    }, reduced?40:800);
+  } else if(kind==="reject"){
+    setStep(4,"crit",'전문가 거부 — 실행 영구 차단 <span class="badge crit">거부</span>');
+    addEv("crit","심사 전문가","거부 — 실행 토큰 미발급 확정, 거부 사유 기록");
+    setStep(5,null,"실행되지 않음 — 거부 사유가 요양기관 통지·이의제기 대응 근거로 연결");
+    seal("crit","전문가가 거부하여 해당 건은 실행되지 않았습니다. 거부 사유와 책임 주체가 증거로 남습니다.");
+  } else {
+    addEv("warn","심사 전문가","재검토 요청 — 추가 근거 자료 요청, Hold 유지");
+    setStep(4,"hold",'재검토 요청 — 추가 근거 확보 시까지 Hold 유지 <span class="badge warn">보류 지속</span>');
+    $("decide").classList.add("show");
+    running = false;
+  }
+}
+$("btnApprove").addEventListener("click",()=>humanDecision("approve"));
+$("btnReject").addEventListener("click",()=>humanDecision("reject"));
+$("btnRecheck").addEventListener("click",()=>humanDecision("recheck"));
+$("runBtn").addEventListener("click",run);
+$("killBtn").addEventListener("click",()=>{
+  if($("killBtn").disabled) return;
+  killed = true; running = false;
+  $("decide").classList.remove("show");
+  STEPS.forEach(([n])=>{ const el=stepEl(n); if(el && !el.classList.contains("done")) el.classList.remove("on"); });
+  setStep(6,"crit","비상 차단 — 모든 실행 토큰 회수, 에이전트 격리, 차단 사유 기록");
+  addEv("crit","Kill-switch","비상 차단 발동 — 실행 토큰 전량 회수, Agent Isolation, 차단 이력 봉인 (제41차)");
+  verdict("crit","Kill-switch가 발동되어 파이프라인이 즉시 중지되었습니다. 차단 시점까지의 모든 기록이 증거로 보존됩니다.");
+  $("killBtn").disabled = true;
+  $("runBtn").disabled = false;
+});
+resetSim();
+
+/* ---------- 붙임1. heatmap ---------- */
+const COLS = ["인간중심","개인정보","공정성","투명성","안전성","공공성","책임성"];
+const ROWS = [
+  ["PHR 폐쇄루프 연동","제39차",[3,2,1,2,3,1,2]],
+  ["실행 검증·증거 원장","제40차",[2,1,1,3,3,2,3]],
+  ["비상 제어(Kill-switch)·권한 통제","제41차",[3,2,2,3,3,2,3]],
+  ["온디바이스 실행 거버넌스 OS","제42차",[2,3,1,2,3,2,2]],
+  ["임상시험 프로세스 실행 감독","제43차",[3,2,2,3,3,2,3]],
+  ["처방·급여청구 전주기 감사 연계","제44차",[3,2,2,3,3,3,3]],
+  ["위험도 인지형 비침투 사이드카","제45차",[3,2,2,3,3,3,3]],
+  ["공급망·다약제·보험정산 오케스트레이션","제46차",[2,2,2,3,3,3,3]],
+];
+const LVL = {1:"보통",2:"강함",3:"매우 강함"};
+$("heat").innerHTML =
+  `<thead><tr><th class="rowh">핵심 특허 기술군</th>${COLS.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead>
+   <tbody>${ROWS.map(([name,ord,vals])=>`
+     <tr><th class="rowh" scope="row">${name}<small>${ord} 출원</small></th>
+     ${vals.map(v=>`<td class="h${v}"><span>${LVL[v]}</span></td>`).join("")}</tr>`).join("")}
+   </tbody>`;
+
+/* ---------- poc3 ---------- */
+$("pkgBtn").addEventListener("click",()=>{
+  $("pkg").classList.add("show");
+  $("pkgBtn").disabled = true;
+  $("pkgBtn").textContent = "Evidence Package 생성 완료";
+});
+</script>
